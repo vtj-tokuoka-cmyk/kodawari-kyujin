@@ -128,3 +128,23 @@ Object.assign(window.KJ_TEXT.id, {
   fld_salary_wish: "Gaji yang diinginkan (yen/bulan)", fld_wish_place: "Lokasi kerja yang diinginkan", fld_wish_place_hint: "Contoh: Kumamoto, Fukuoka",
   err_birth: "Tanggal lahir tidak valid.", none_mark: "Tidak ada"
 });
+
+/* デモ入場（2026-12-08 追加） */
+Object.assign(window.KJ_TEXT.vi, {
+  demo_btn: "Xem thử (demo)", demo_badge: "DEMO", demo_end: "Thoát demo",
+  demo_bar: "Đây là bản xem thử. Bạn có thể xem việc làm và thử nhập đơn, nhưng đơn ứng tuyển sẽ không được gửi.",
+  demo_ap: "Bản xem thử: hãy nhập thử. Nội dung sẽ không được gửi đi và không được lưu.",
+  demo_done: "Đây là bản xem thử nên đơn chưa được gửi. Để ứng tuyển thật, hãy đăng ký thành viên."
+});
+Object.assign(window.KJ_TEXT.ja, {
+  demo_btn: "デモで見{み}る", demo_badge: "デモ", demo_end: "デモをやめる",
+  demo_bar: "これはデモです。求人{きゅうじん}を見{み}たり、応募{おうぼ}の入力{にゅうりょく}をためしたりできますが、応募{おうぼ}は送{おく}られません。",
+  demo_ap: "デモです。ためしに入力{にゅうりょく}してください。入力{にゅうりょく}したことは送{おく}らず、のこしません。",
+  demo_done: "デモなので、応募{おうぼ}は送{おく}っていません。ほんとうに応募{おうぼ}するときは会員登録{かいいんとうろく}してください。"
+});
+Object.assign(window.KJ_TEXT.id, {
+  demo_btn: "Coba demo", demo_badge: "DEMO", demo_end: "Keluar demo",
+  demo_bar: "Ini adalah demo. Anda bisa melihat lowongan dan mencoba mengisi lamaran, tetapi lamaran tidak akan dikirim.",
+  demo_ap: "Demo: silakan coba isi. Isian tidak akan dikirim dan tidak disimpan.",
+  demo_done: "Karena ini demo, lamaran belum dikirim. Untuk melamar sungguhan, silakan daftar anggota."
+});

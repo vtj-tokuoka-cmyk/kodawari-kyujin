@@ -356,3 +356,17 @@ body.lang-ja .pg-title { font-size: 28px; }
   .ov-safe { grid-template-columns: 1fr; }
   .ov-cta .btn { flex: 1 1 auto; }
 }
+
+
+/* ---------- デモ入場 ---------- */
+.hd-demo { font-size: 12px; font-weight: 700; color: #8a5a00; background: #fff4d6; border: 1px solid #f0c75e; border-radius: 4px; padding: 6px 10px; }
+.demo-bar { background: #fff4d6; border-bottom: 1px solid #f0c75e; font-size: 14px; color: #5c4300; }
+.demo-bar .wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding-top: 10px; padding-bottom: 10px; }
+.demo-bar i { color: #b07a00; }
+.demo-bar span { flex: 1 1 260px; }
+.demo-bar .btn { padding: 6px 14px; font-size: 13px; }
+.btn-demo { background: #fff; color: #8a5a00; border: 1px dashed #d9a520; }
+.btn-demo:hover { background: #fff4d6; }
+.notice.demo { background: #fff4d6; border-left-color: #f0c75e; }
+.notice.demo i { color: #b07a00; }
+.btn-msgr[aria-disabled="true"] { opacity: .45; pointer-events: none; }
