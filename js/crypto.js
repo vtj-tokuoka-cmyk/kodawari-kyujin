@@ -1,4 +1,4 @@
-/* 応募内容をブラウザの中で暗号化する（Web Crypto API）。
+/* 会員情報・応募内容をブラウザの中で暗号化する（Web Crypto API）。
    - 毎回ランダムなAES-256-GCM鍵で本文を暗号化し、その鍵を管理者の公開鍵(RSA-OAEP/SHA-256)で包む
    - 応募IDと求人IDを「追加認証データ」に入れるので、暗号文を別の行に貼り替えると復号に失敗する
    - 秘密鍵はこのサイトにも受付サーバーにも無い。復号できるのは管理用Apps Scriptで合言葉を入れた管理者だけ
@@ -36,5 +36,21 @@
     return "K-" + Array.from(r, (x) => A[x % A.length]).join("");
   }
 
-  window.KJ_CRYPTO = { seal, newApplyId, ready: () => publicKey().then(() => true, () => false) };
+  /* 会員ID：M-xxxxxx */
+  function newMemberId() { return "M" + newApplyId().slice(1); }
+
+  /* ログイン用。パスワードそのものは送らない
+     - メールキー … SHA-256("kj-email:" + メール)。受付側でさらに秘密の鍵でHMACして保存する
+     - パスワード … PBKDF2(パスワード, "kj-login:" + メール, 10万回)。受付側でさらにHMACして保存する */
+  const normEmail = (e) => String(e || "").trim().toLowerCase();
+  async function emailHash(email) {
+    return b64u(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("kj-email:" + normEmail(email))));
+  }
+  async function passProof(email, pw) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: new TextEncoder().encode("kj-login:" + normEmail(email)), iterations: 100000, hash: "SHA-256" }, base, 256);
+    return b64u(bits);
+  }
+
+  window.KJ_CRYPTO = { seal, newApplyId, newMemberId, emailHash, passProof, normEmail, ready: () => publicKey().then(() => true, () => false) };
 })();

@@ -235,6 +235,73 @@ body.lang-ja .pg-title { font-size: 28px; }
 .ft-sns a { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #fff; color: var(--teal-ink); }
 .ft-copy { text-align: center; font-size: 12px; padding: 12px; background: rgba(0,0,0,.12); }
 
+
+/* ---------- header：ログイン状態 ---------- */
+.hd-auth { display: flex; align-items: center; gap: 8px; margin-left: 10px; white-space: nowrap; }
+.hd-auth a, .hd-auth button { font-size: 13px; font-weight: 700; border-radius: 4px; height: 34px; padding: 0 12px; display: inline-flex; align-items: center; cursor: pointer; }
+.hd-in { color: var(--teal-ink); border: 1px solid var(--teal); background: #fff; }
+.hd-in:hover { background: var(--teal-pale); }
+.hd-reg { background: var(--orange); color: #fff; border: 1px solid var(--orange); }
+.hd-reg:hover { background: var(--orange-dk); }
+.hd-id { font-size: 12px; color: var(--ink-2); font-family: Consolas, "Open Sans", monospace; }
+.hd-id i { color: var(--teal); }
+.hd-out { background: #fff; border: 1px solid var(--line); color: var(--ink-2); }
+.hd-out:hover { background: var(--bg-soft); }
+
+/* ---------- 概要ページ ---------- */
+.ov-hero { background: #cfe7e6 center/cover no-repeat; }
+.ov-hero .wrap { padding-top: 56px; padding-bottom: 56px; }
+.ov-hero-box { background: rgba(255,255,255,.94); max-width: 620px; padding: 30px 32px; border-radius: 8px; border-top: 5px solid var(--teal); }
+.ov-hero h1 { font-size: 28px; line-height: 1.4; margin: 0 0 12px; }
+.ov-hero p { margin: 0 0 20px; color: var(--ink-2); }
+.ov-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.ov-cta-foot { justify-content: center; margin: 10px 0 60px; }
+.ov-stats { list-style: none; padding: 0; margin: -34px 0 10px; display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border: 1px solid var(--teal-line); border-radius: 8px; position: relative; }
+.ov-stats li { text-align: center; padding: 16px 10px; border-left: 1px solid var(--teal-line); }
+.ov-stats li:first-child { border-left: 0; }
+.ov-stats b { display: block; font-size: 30px; line-height: 1.2; color: var(--orange); font-weight: 700; }
+.ov-stats b small { font-size: 14px; color: var(--ink-2); font-weight: 600; }
+.ov-stats span { font-size: 13px; color: var(--ink-2); }
+.ov-sec { margin: 44px 0; }
+.ov-h { font-size: 22px; margin: 0 0 18px; padding-left: 12px; border-left: 5px solid var(--teal); line-height: 1.3; }
+.ov-fields { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.ov-field { display: block; border: 1px solid #e6e6e6; border-radius: 6px; overflow: hidden; background: #fff; }
+.ov-field:hover { border-color: var(--teal); }
+.ov-field .ph { display: block; aspect-ratio: 4 / 3; background: var(--teal-pale); overflow: hidden; }
+.ov-field .ph img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+.ov-field:hover .ph img { transform: scale(1.03); }
+.ov-field .nm { display: block; font-weight: 700; padding: 10px 12px 0; line-height: 1.4; }
+.ov-field .n { display: block; padding: 2px 12px 12px; color: var(--teal-ink); font-size: 13px; }
+.ov-prefs { margin-top: 16px; }
+.ov-lock { margin: 16px 0 0; font-size: 13px; color: var(--ink-2); }
+.ov-lock i { color: var(--orange); margin-right: 4px; }
+.ov-flow { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; counter-reset: f; }
+.ov-flow li { position: relative; background: var(--teal-pale); border-radius: 8px; padding: 18px 16px 16px; display: grid; grid-template-columns: 34px 1fr; gap: 10px; }
+.ov-flow li::before { counter-increment: f; content: counter(f); position: absolute; top: -10px; left: 14px; background: var(--teal); color: #fff; font-size: 12px; font-weight: 700; width: 22px; height: 22px; border-radius: 50%; text-align: center; line-height: 22px; }
+.ov-flow i { font-size: 22px; color: var(--teal); padding-top: 4px; }
+.ov-flow b { display: block; line-height: 1.4; }
+.ov-flow p { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); }
+.ov-safe { display: grid; grid-template-columns: 56px 1fr; gap: 16px; align-items: start; border: 1px solid var(--teal-line); border-radius: 8px; padding: 22px; }
+.ov-safe > i { font-size: 40px; color: var(--teal); }
+.ov-safe h2 { margin: 0 0 6px; font-size: 18px; }
+.ov-safe p { margin: 0; color: var(--ink-2); }
+
+/* ---------- 登録・ログイン・応募の見出し ---------- */
+.pg-lead { text-align: center; color: var(--ink-2); margin: -10px 0 24px; }
+.fm-sec { font-size: 16px; margin: 30px 0 0; padding: 8px 12px; background: var(--teal-pale); color: var(--teal-ink); border-radius: 4px 4px 0 0; }
+.fm-sec + .fm { border-top: 0; }
+.fm input[type=email], .fm input[type=password], .fm input[type=date] {
+  width: 100%; border: 1px solid #ccc; border-radius: 4px; padding: 0 12px; height: 44px; background: #fff;
+}
+.fm input[type=date] { max-width: 240px; }
+.fm .chk { padding-top: 9px; }
+.auth { max-width: 600px; }
+.auth-alt { text-align: center; margin: 14px 0 0; font-size: 14px; }
+.auth-alt a { color: var(--teal-ink); font-weight: 700; text-decoration: underline; }
+.notice { background: var(--bg-soft); border-left: 4px solid var(--teal); border-radius: 4px; padding: 10px 14px; margin: 0 0 18px; font-size: 14px; }
+.notice i { color: var(--teal); margin-right: 4px; }
+.notice.ok { background: var(--teal-pale); }
+
 /* ---------- responsive ---------- */
 @media (max-width: 960px) {
   .dt { grid-template-columns: 1fr; }
@@ -267,4 +334,25 @@ body.lang-ja .pg-title { font-size: 28px; }
   .cf th { width: 38%; }
   .ft-in { grid-template-columns: 1fr; }
   .steps li { font-size: 12px; }
+}
+@media (max-width: 960px) {
+  .ov-fields { grid-template-columns: repeat(3, 1fr); }
+  .ov-flow { grid-template-columns: repeat(2, 1fr); row-gap: 22px; }
+}
+@media (max-width: 760px) {
+  .hd-auth { margin-left: auto; margin-right: 4px; gap: 6px; }
+  .hd-burger { order: 3; }
+  .hd-auth a, .hd-auth button { height: 30px; padding: 0 8px; font-size: 12px; }
+  .hd-id { display: none; }
+  .ov-hero .wrap { padding-top: 24px; padding-bottom: 48px; }
+  .ov-hero-box { padding: 20px 18px; }
+  .ov-hero h1 { font-size: 22px; }
+  .ov-stats { grid-template-columns: repeat(2, 1fr); }
+  .ov-stats li:nth-child(3) { border-left: 0; }
+  .ov-stats li:nth-child(n+3) { border-top: 1px solid var(--teal-line); }
+  .ov-stats b { font-size: 24px; }
+  .ov-fields { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .ov-flow { grid-template-columns: 1fr; }
+  .ov-safe { grid-template-columns: 1fr; }
+  .ov-cta .btn { flex: 1 1 auto; }
 }

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/fontawesome5/css/all.css">
-<link rel="stylesheet" href="css/site.css?v=2">
+<link rel="stylesheet" href="css/site.css?v=3">
 </head>
 <body>
 <header class="hd">
@@ -31,11 +31,13 @@
     <a class="hd-logo" href="#/"><img src="img/logo.png" alt="KODAWARI" width="200" height="67"></a>
     <button class="hd-burger" type="button" aria-label="Menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
     <nav class="hd-nav">
-      <a href="#/" class="is-on" data-t="nav_jobs"></a>
+      <a href="#/" data-nav="home" data-t="nav_home"></a>
+      <a href="#/jobs" data-nav="jobs" data-t="nav_jobs"></a>
       <a data-link="company" target="_blank" rel="noopener"><span data-t="nav_company"></span> <i class="fas fa-external-link-alt"></i></a>
       <a data-link="news" target="_blank" rel="noopener"><span data-t="nav_news"></span> <i class="fas fa-external-link-alt"></i></a>
       <a data-link="kodawari" target="_blank" rel="noopener"><span data-t="nav_kodawari"></span> <i class="fas fa-external-link-alt"></i></a>
     </nav>
+    <div class="hd-auth" id="hdAuth"></div>
   </div>
 </header>
 
@@ -65,8 +67,9 @@
 </footer>
 
 <script src="config.js"></script>
-<script src="js/i18n.js?v=2"></script>
-<script src="js/crypto.js?v=2"></script>
-<script src="js/app.js?v=2"></script>
+<script src="js/i18n.js?v=3"></script>
+<script src="js/i18n-member.js?v=3"></script>
+<script src="js/crypto.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
 </body>
 </html>
