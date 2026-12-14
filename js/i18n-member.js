@@ -148,3 +148,68 @@ Object.assign(window.KJ_TEXT.id, {
   demo_ap: "Demo: silakan coba isi. Isian tidak akan dikirim dan tidak disimpan.",
   demo_done: "Karena ini demo, lamaran belum dikirim. Untuk melamar sungguhan, silakan daftar anggota."
 });
+
+/* 2026-12-14 社内の要望で追加・変更 */
+Object.assign(window.KJ_TEXT.vi, {
+  pw_show: "Hiện mật khẩu",
+  fld_fb: "Facebook / mạng xã hội", fld_fb_hint: "Tên Facebook hoặc đường link trang cá nhân (hoặc Zalo…). Nhân viên sẽ liên hệ qua đây.",
+  fld_phone_hint: "Không có số điện thoại cũng được. Số ở Nhật hoặc Việt Nam đều được.",
+  rg_done_t: "Đăng ký thành viên đã hoàn tất", rg_done_d: "Mã thành viên của bạn là {id}. Bây giờ bạn có thể xem việc làm và ứng tuyển.",
+  ov_cnt_members: "Số người đã đăng ký hiện nay", ov_cnt_members_u: "người", ov_cnt_jobs: "Việc làm đang tuyển", ov_cnt_jobs_u: "việc",
+  sort_latest: "Mới nhất",
+  fld_marital: "Tình trạng hôn nhân", ms_single: "Độc thân", ms_married: "Đã kết hôn",
+  fld_sp_country: "Vợ/chồng đang sống ở", spc_jp: "Nhật Bản", spc_vn: "Việt Nam", spc_other: "Nước khác",
+  fld_sp_area: "Tỉnh / thành phố", fld_sp_area_hint: "Ví dụ: Kumamoto, Nghệ An",
+  fld_sp_company: "Nơi làm việc của vợ/chồng", fld_sp_company_hint: "Nếu biết",
+  fld_test_note: "Chứng chỉ khác (không bắt buộc)", fld_test_note_ph: "Ví dụ: Kỳ thi kỹ năng ngành nhà hàng (đỗ 6/2025), bằng lái xe nâng",
+  fld_work_hint: "Ghi từng nơi làm việc. Nếu chưa có kinh nghiệm thì để trống.",
+  wk_from: "Từ", wk_to: "Đến (để trống nếu đang làm)", wk_job: "Công việc", wk_company: "Tên công ty", wk_place: "Nơi làm việc",
+  wk_job_ph: "Ví dụ: Thực tập sinh chế biến thực phẩm", wk_company_ph: "Ví dụ: Công ty A", wk_place_ph: "Ví dụ: Kumamoto",
+  wk_add: "Thêm kinh nghiệm", wk_del: "Xóa dòng này", wk_now: "nay",
+  fld_home: "Về nước trước khi vào công ty", fld_home_hint: "Bạn có muốn về nước tạm thời trước khi bắt đầu làm việc không?",
+  hm_no: "Không về", hm_yes: "Muốn về", hm_undecided: "Chưa quyết định",
+  fld_home_period: "Thời gian về nước", fld_home_reason: "Lý do", fld_home_reason_ph: "Ví dụ: Về thăm gia đình",
+  err_work_row: "Hãy nhập \"Từ\" và \"Công việc\".", err_period: "Thời gian không đúng (ngày kết thúc trước ngày bắt đầu)."
+});
+Object.assign(window.KJ_TEXT.ja, {
+  pw_show: "パスワードを見{み}せる",
+  fld_fb: "Facebook・SNS", fld_fb_hint: "Facebookの名前{なまえ}か、ページのURL（Zaloなどでもよい）。担当者{たんとうしゃ}がここに連絡{れんらく}します。",
+  fld_phone_hint: "電話番号{でんわばんごう}がなくても登録{とうろく}できます。日本{にほん}でもベトナムでもよいです。",
+  rg_done_t: "会員登録{かいいんとうろく}ができました", rg_done_d: "あなたの会員番号{かいいんばんごう}は {id} です。求人{きゅうじん}を見{み}て、応募{おうぼ}できます。",
+  ov_cnt_members: "いまの登録者数{とうろくしゃすう}", ov_cnt_members_u: "人{にん}", ov_cnt_jobs: "募集中{ぼしゅうちゅう}の求人{きゅうじん}", ov_cnt_jobs_u: "件{けん}",
+  sort_latest: "新{あたら}しい順{じゅん}",
+  fld_marital: "結婚{けっこん}", ms_single: "していない", ms_married: "している",
+  fld_sp_country: "夫{おっと}・妻{つま}がいま住{す}んでいる国{くに}", spc_jp: "日本{にほん}", spc_vn: "ベトナム", spc_other: "ほかの国{くに}",
+  fld_sp_area: "都道府県{とどうふけん}・省{しょう}", fld_sp_area_hint: "例{れい}：熊本{くまもと}、ゲアン",
+  fld_sp_company: "夫{おっと}・妻{つま}の会社{かいしゃ}", fld_sp_company_hint: "わかれば書{か}いてください",
+  fld_test_note: "ほかの資格{しかく}（なくてもよい）", fld_test_note_ph: "例：外食の特定技能試験 2025年6月合格、フォークリフト",
+  fld_work_hint: "働{はたら}いた所{ところ}を1つずつ書{か}きます。ない人{ひと}は空{から}でよいです。",
+  wk_from: "いつから", wk_to: "いつまで（いまも働{はたら}いているなら空{から}）", wk_job: "仕事{しごと}", wk_company: "会社{かいしゃ}の名前{なまえ}", wk_place: "働{はたら}いた場所{ばしょ}",
+  wk_job_ph: "例：食品加工の技能実習生", wk_company_ph: "例：A社", wk_place_ph: "例：熊本県",
+  wk_add: "職歴{しょくれき}を足{た}す", wk_del: "この行{ぎょう}を消{け}す", wk_now: "いま",
+  fld_home: "入社前{にゅうしゃまえ}の一時帰国{いちじきこく}", fld_home_hint: "働{はたら}きはじめる前{まえ}に、国{くに}へ帰{かえ}りたいですか。",
+  hm_no: "帰{かえ}らない", hm_yes: "帰{かえ}りたい", hm_undecided: "まだ決{き}めていない",
+  fld_home_period: "帰{かえ}る期間{きかん}", fld_home_reason: "理由{りゆう}", fld_home_reason_ph: "例：家族{かぞく}に会{あ}うため",
+  err_work_row: "「いつから」と「仕事{しごと}」を書{か}いてください。", err_period: "期間{きかん}がおかしいです（終{お}わりが始{はじ}まりより前{まえ}）。"
+});
+Object.assign(window.KJ_TEXT.id, {
+  pw_show: "Tampilkan kata sandi",
+  fld_fb: "Facebook / media sosial", fld_fb_hint: "Nama Facebook atau tautan profil (atau WhatsApp, dll.). Staf akan menghubungi Anda di sini.",
+  fld_phone_hint: "Boleh dikosongkan jika tidak punya. Nomor Jepang atau negara asal.",
+  rg_done_t: "Pendaftaran anggota selesai", rg_done_d: "Nomor anggota Anda {id}. Sekarang Anda bisa melihat lowongan dan melamar.",
+  ov_cnt_members: "Jumlah pendaftar saat ini", ov_cnt_members_u: "orang", ov_cnt_jobs: "Lowongan yang dibuka", ov_cnt_jobs_u: "lowongan",
+  sort_latest: "Terbaru",
+  fld_marital: "Status pernikahan", ms_single: "Belum menikah", ms_married: "Sudah menikah",
+  fld_sp_country: "Negara tempat tinggal suami/istri", spc_jp: "Jepang", spc_vn: "Vietnam", spc_other: "Negara lain",
+  fld_sp_area: "Prefektur / provinsi", fld_sp_area_hint: "Contoh: Kumamoto, Jawa Barat",
+  fld_sp_company: "Tempat kerja suami/istri", fld_sp_company_hint: "Jika tahu",
+  fld_test_note: "Sertifikat lain (opsional)", fld_test_note_ph: "Contoh: ujian Tokutei Ginou restoran (lulus Juni 2025), SIM forklift",
+  fld_work_hint: "Tulis satu per satu tempat kerja. Kosongkan jika belum ada.",
+  wk_from: "Mulai", wk_to: "Sampai (kosongkan jika masih bekerja)", wk_job: "Pekerjaan", wk_company: "Nama perusahaan", wk_place: "Lokasi kerja",
+  wk_job_ph: "Contoh: Pemagang pengolahan makanan", wk_company_ph: "Contoh: Perusahaan A", wk_place_ph: "Contoh: Kumamoto",
+  wk_add: "Tambah pengalaman", wk_del: "Hapus baris ini", wk_now: "sekarang",
+  fld_home: "Pulang sementara sebelum mulai kerja", fld_home_hint: "Apakah Anda ingin pulang ke negara asal sebelum mulai bekerja?",
+  hm_no: "Tidak pulang", hm_yes: "Ingin pulang", hm_undecided: "Belum memutuskan",
+  fld_home_period: "Periode pulang", fld_home_reason: "Alasan", fld_home_reason_ph: "Contoh: Bertemu keluarga",
+  err_work_row: "Isi \"Mulai\" dan \"Pekerjaan\".", err_period: "Periode tidak valid (akhir sebelum awal)."
+});

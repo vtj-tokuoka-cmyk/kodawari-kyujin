@@ -370,3 +370,31 @@ body.lang-ja .pg-title { font-size: 28px; }
 .notice.demo { background: #fff4d6; border-left-color: #f0c75e; }
 .notice.demo i { color: #b07a00; }
 .btn-msgr[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+
+
+/* ---------- 2026-12-14 追加 ---------- */
+.pw-show { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.welcome { display: flex; gap: 12px; align-items: flex-start; background: var(--teal-pale); border: 1px solid var(--teal); border-radius: 6px; padding: 14px 16px; margin: 18px 0 0; }
+.welcome > i { color: var(--teal); font-size: 24px; margin-top: 2px; }
+.welcome b { font-size: 16px; }
+.welcome p { margin: 4px 0 0; font-size: 14px; }
+.ov-count { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 18px; }
+.ov-count > div { background: #fff; border: 2px solid var(--orange); border-radius: 8px; padding: 10px 14px; text-align: center; }
+.ov-count span { display: block; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.ov-count b { font-size: 40px; line-height: 1.15; color: var(--orange); font-family: "Open Sans", sans-serif; }
+.ov-count small { font-size: 15px; font-weight: 700; margin-left: 3px; color: var(--ink); }
+@media (max-width: 560px) { .ov-count b { font-size: 32px; } }
+.sub-fm { border-left: 3px solid var(--teal-pale); margin: 0 0 6px 6px; padding-left: 12px; }
+.sub-fm[hidden] { display: none; }
+.ym2 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ym2 input { max-width: 190px; }
+.wk { display: flex; flex-direction: column; gap: 10px; }
+.wk-row { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 6px; padding: 12px 40px 10px 12px; }
+.wk-row label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--ink-2); }
+.wk-row input { width: 100%; }
+.wk-term { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wk-del { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border: 1px solid var(--line); background: #fff; border-radius: 50%; cursor: pointer; color: var(--ink-2); }
+.wk-del:hover { background: #fde8e8; color: #c0392b; }
+.wk-row .fm-err { grid-column: 1 / -1; }
+.wk-add { margin-top: 8px; }
+@media (max-width: 560px) { .wk-row, .wk-term { grid-template-columns: 1fr; } }

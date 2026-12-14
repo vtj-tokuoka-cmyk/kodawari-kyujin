@@ -64,6 +64,7 @@
     if (s) { e.preventDefault(); startDemo(); location.hash = "#/jobs"; }
     else if (x) { e.preventDefault(); endDemo(); location.hash = "#/"; }
   });
+  let welcome = null;        // 登録完了のお知らせ（登録直後の画面だけ）
   let flash = "";            // ログイン画面に出す一言（期限切れなど）
   let nextHash = "";         // ログイン後に戻る画面
   function endSession(msgKey) {
@@ -140,10 +141,12 @@
 
   function banner(crumbs, img) {
     const c = [`<a href="#/">${t("crumb_home")}</a>`].concat(crumbs).join('<span class="sep">/</span>');
-    return `<div class="pb" style="background-image:url('img/${img || "recument.jpg"}')"><div class="pb-crumb"><div class="wrap">${c}</div></div></div>` + demoBar();
+    return `<div class="pb" style="background-image:url('img/${img || "recument.jpg"}')"><div class="pb-crumb"><div class="wrap">${c}</div></div></div>` + demoBar() + welcomeBar();
   }
   const demoBar = () => demo ? `<div class="demo-bar"><div class="wrap"><i class="fas fa-eye"></i><span>${t("demo_bar")}</span>
       <a href="#/register" class="btn btn-apply">${t("ov_btn_register")}</a><button type="button" class="btn btn-line" data-demo-end>${t("demo_end")}</button></div></div>` : "";
+  const welcomeBar = () => welcome ? `<div class="wrap"><div class="welcome" role="status"><i class="fas fa-check-circle"></i>
+      <div><b>${t("rg_done_t")}</b><p>${t("rg_done_d", { id: esc(welcome.id) })}</p></div></div></div>` : "";
   const jobsCrumb = () => `<a href="#/jobs">${t("page_jobs")}</a>`;
   function waitJobs(crumbs) {
     view.innerHTML = banner(crumbs) + `<div class="wrap"><p class="empty">${DATA.error ? t("load_err") : t("loading")}</p></div>`;
@@ -155,7 +158,7 @@
     const S = DATA.summary;
     const stat = (n, key) => `<li><b>${n}</b><span>${t(key)}</span></li>`;
     const stats = S ? `<ul class="ov-stats">
-        ${stat(S.total, "ov_stat_jobs")}${stat(Object.keys(S.fields).length, "ov_stat_fields")}
+        ${stat(Object.keys(S.fields).length, "ov_stat_fields")}
         ${stat(Object.keys(S.prefs).length, "ov_stat_prefs")}${S.salaryMax ? stat(yen(S.salaryMax) + '<small>' + (lang === "id" ? " yen" : lang === "vi" ? " yên" : "円") + "</small>", "ov_stat_salary") : ""}
       </ul>` : "";
     const go = inside() ? "#/jobs" : "#/register";
@@ -177,6 +180,10 @@
     view.innerHTML = `
     <section class="ov-hero" style="background-image:url('img/jobbg.jpg')">
       <div class="wrap"><div class="ov-hero-box">
+        ${S ? `<div class="ov-count">
+          <div><span>${t("ov_cnt_members")}</span><b>${yen(S.members != null ? S.members : 0)}</b><small>${t("ov_cnt_members_u")}</small></div>
+          <div><span>${t("ov_cnt_jobs")}</span><b>${yen(S.activeJobs != null ? S.activeJobs : S.total)}</b><small>${t("ov_cnt_jobs_u")}</small></div>
+        </div>` : ""}
         <h1>${t("ov_title")}</h1>
         <p>${t("ov_lead")}</p>
         <div class="ov-cta">${cta}</div>
@@ -212,6 +219,13 @@
       <label for="f_${key}">${label}${req == null ? "" : `<span class="badge${req ? "" : " opt"}">${t(req ? "req" : "opt")}</span>`}</label>
       <div>${ctrl}${hint ? `<div class="hint">${hint}</div>` : ""}<div class="fm-err" role="alert"></div></div></div>`;
   const input = (st, key, type, attrs) => `<input type="${type}" id="f_${key}" name="${key}" value="${esc(st[key] || "")}" ${attrs || ""}>`;
+  /* パスワード欄＋「見せる」。確認のための2回入力はしない */
+  const pwInput = (st, key, ac) => input(st, key, "password", `maxlength="128" autocomplete="${ac}"`) +
+    `<label class="pw-show"><input type="checkbox" data-pwshow="f_${key}"> ${t("pw_show")}</label>`;
+  document.addEventListener("change", (e) => {
+    const c = e.target.closest && e.target.closest("[data-pwshow]");
+    if (c) { const el = document.getElementById(c.dataset.pwshow); if (el) el.type = c.checked ? "text" : "password"; }
+  });
   const select = (st, key, opts) => `<select id="f_${key}" name="${key}"><option value="">${esc(tPlain("choose"))}</option>${
     opts.map(([v, l]) => `<option value="${v}"${st[key] === v ? " selected" : ""}>${esc(plain(l))}</option>`).join("")}</select>`;
   function bindForm(f, st) {
@@ -247,7 +261,7 @@
   const afterLogin = () => { const h = nextHash && !/^#\/(login|register|forgot)?$/.test(nextHash) ? nextHash : "#/jobs"; nextHash = ""; location.hash = h; authBox(); };
 
   function renderRegister() {
-    if (!auth || auth.kind !== "rg") auth = { kind: "rg", email: "", pw: "", pw2: "", name: "", phone: "", status: "", country: "", ok: false };
+    if (!auth || auth.kind !== "rg") auth = { kind: "rg", email: "", pw: "", name: "", fb: "", phone: "", status: "", country: "", ok: false };
     document.title = tPlain("rg_title") + " | KODAWARI";
     const privacy = (CFG.links && CFG.links.privacy) || "#";
     view.innerHTML = banner([t("rg_title")]) + `
@@ -258,13 +272,13 @@
         <h2 class="fm-sec">${t("sec_account")}</h2>
         <div class="fm">
           ${fieldRow("email", t("fld_email"), true, input(auth, "email", "email", 'maxlength="120" autocomplete="email" spellcheck="false" inputmode="email"'))}
-          ${fieldRow("pw", t("fld_pw"), true, input(auth, "pw", "password", 'maxlength="128" autocomplete="new-password"'), t("fld_pw_hint"))}
-          ${fieldRow("pw2", t("fld_pw2"), true, input(auth, "pw2", "password", 'maxlength="128" autocomplete="new-password"'))}
+          ${fieldRow("pw", t("fld_pw"), true, pwInput(auth, "pw", "new-password"), t("fld_pw_hint"))}
         </div>
         <h2 class="fm-sec">${t("sec_profile")}</h2>
         <div class="fm">
           ${fieldRow("name", t("fld_name"), true, input(auth, "name", "text", 'maxlength="80" autocapitalize="characters" spellcheck="false" autocomplete="off"'), t("fld_name_hint"))}
-          ${fieldRow("phone", t("fld_phone"), true, input(auth, "phone", "tel", 'maxlength="24" inputmode="tel" autocomplete="off"'), t("fld_phone_hint"))}
+          ${fieldRow("fb", t("fld_fb"), true, input(auth, "fb", "text", 'maxlength="200" spellcheck="false" autocomplete="off"'), t("fld_fb_hint"))}
+          ${fieldRow("phone", t("fld_phone"), false, input(auth, "phone", "tel", 'maxlength="24" inputmode="tel" autocomplete="off"'), t("fld_phone_hint"))}
           ${fieldRow("status", t("fld_status"), true, select(auth, "status", STATUS.map((s) => [s, TXT[lang]["st_" + s]])))}
           ${fieldRow("country", t("fld_country"), true, select(auth, "country", COUNTRY.map((c) => [c, TXT[lang]["co_" + c]])))}
         </div>
@@ -283,13 +297,13 @@
       e.preventDefault();
       if (f.website.value) return;
       const a = auth;
-      a.email = C.normEmail(a.email); a.name = a.name.trim().replace(/\s+/g, " "); a.phone = a.phone.trim();
+      a.email = C.normEmail(a.email); a.name = a.name.trim().replace(/\s+/g, " "); a.phone = a.phone.trim(); a.fb = a.fb.trim();
       const set = checker(f);
       set("email", !a.email ? t("err_req") : emailOk(a.email) ? "" : t("err_email"));
       set("pw", !a.pw ? t("err_req") : a.pw.length >= 8 ? "" : t("err_pw_short"));
-      set("pw2", a.pw2 === a.pw ? "" : t("err_pw_match"));
       set("name", a.name ? "" : t("err_req"));
-      set("phone", !a.phone ? t("err_req") : phoneOk(a.phone) ? "" : t("err_phone"));
+      set("fb", a.fb ? "" : t("err_req"));
+      set("phone", !a.phone || phoneOk(a.phone) ? "" : t("err_phone"));
       set("status", a.status ? "" : t("err_req"));
       set("country", a.country ? "" : t("err_req"));
       set("ok", a.ok ? "" : t("err_consent"));
@@ -300,9 +314,9 @@
         const [eh, pk] = await Promise.all([C.emailHash(a.email), C.passProof(a.email, a.pw)]);
         for (let i = 0; i < 3; i++) {
           const memberId = C.newMemberId();
-          const enc = await C.seal({ v: 1, email: a.email, name: a.name, phone: a.phone, status: a.status, country: a.country, lang, at: new Date().toISOString() }, memberId + "|member");
+          const enc = await C.seal({ v: 1, email: a.email, name: a.name, fb: a.fb, phone: a.phone, status: a.status, country: a.country, lang, at: new Date().toISOString() }, memberId + "|member");
           const r = await api(null, { action: "register", memberId, eh, pk, enc, lang, website: "" });
-          if (r.ok) { auth = null; setSession(r.token, r.memberId); afterLogin(); return; }
+          if (r.ok) { auth = null; setSession(r.token, r.memberId); welcome = { id: r.memberId, hash: "" }; afterLogin(); welcome.hash = location.hash; return; }
           if (r.error !== "dup") throw new Error(r.error || "ng");
         }
         throw new Error("dup");
@@ -324,7 +338,7 @@
       <form id="lgf" novalidate>
         <div class="fm">
           ${fieldRow("email", t("fld_email"), null, input(auth, "email", "email", 'maxlength="120" autocomplete="email" spellcheck="false" inputmode="email"'))}
-          ${fieldRow("pw", t("fld_pw"), null, input(auth, "pw", "password", 'maxlength="128" autocomplete="current-password"'))}
+          ${fieldRow("pw", t("fld_pw"), null, pwInput(auth, "pw", "current-password"))}
         </div>
         <div id="sendErr"></div>
         <div class="ap-btns"><button class="btn btn-teal btn-lg" type="submit" id="go">${t("btn_login")}</button></div>
@@ -357,7 +371,7 @@
   }
 
   function renderForgot() {
-    if (!auth || auth.kind !== "fg") auth = { kind: "fg", email: "", code: "", pw: "", pw2: "", fin: false };
+    if (!auth || auth.kind !== "fg") auth = { kind: "fg", email: "", code: "", pw: "", fin: false };
     document.title = tPlain("fg_title") + " | KODAWARI";
     const page = CFG.facebookPage || "vietnamtrading";
     const msgr = "https://m.me/" + encodeURIComponent(page) + "?ref=reset";
@@ -380,8 +394,7 @@
         <div class="fm">
           ${fieldRow("email", t("fld_email"), null, input(auth, "email", "email", 'maxlength="120" autocomplete="email" spellcheck="false" inputmode="email"'))}
           ${fieldRow("code", t("fld_code"), null, input(auth, "code", "text", 'maxlength="12" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false"'), t("fld_code_hint"))}
-          ${fieldRow("pw", t("fld_newpw"), null, input(auth, "pw", "password", 'maxlength="128" autocomplete="new-password"'), t("fld_pw_hint"))}
-          ${fieldRow("pw2", t("fld_pw2"), null, input(auth, "pw2", "password", 'maxlength="128" autocomplete="new-password"'))}
+          ${fieldRow("pw", t("fld_newpw"), null, pwInput(auth, "pw", "new-password"), t("fld_pw_hint"))}
         </div>
         <div id="sendErr"></div>
         <div class="ap-btns"><button class="btn btn-teal btn-lg" type="submit" id="go">${t("btn_reset")}</button></div>
@@ -399,7 +412,6 @@
       set("email", !a.email ? t("err_req") : emailOk(a.email) ? "" : t("err_email"));
       set("code", /^[2-9A-HJKMNP-Z]{8}$/.test(a.code) ? "" : t("err_code"));
       set("pw", !a.pw ? t("err_req") : a.pw.length >= 8 ? "" : t("err_pw_short"));
-      set("pw2", a.pw2 === a.pw ? "" : t("err_pw_match"));
       if (!set.done()) return;
       const btn = $("#go"), label = btn.innerHTML;
       busyBtn(btn, true); $("#sendErr").innerHTML = "";
@@ -416,7 +428,12 @@
   }
 
   /* ---------- 求人一覧（会員だけ） ---------- */
-  const F = { kw: "", visa: [], field: [], pref: [], sal: 0, sort: "code", page: 1, folded: true };
+  const F = { kw: "", visa: [], field: [], pref: [], sal: 0, sort: "latest", page: 1, folded: true };
+  const SORTS = {
+    latest: (a, b) => String(b.updated || "").localeCompare(String(a.updated || "")) || a.id.localeCompare(b.id),
+    salary: (a, b) => (b.salary || 0) - (a.salary || 0),
+    code: (a, b) => a.id.localeCompare(b.id),
+  };
 
   function filtered() {
     const kw = F.kw.trim().toLowerCase();
@@ -426,7 +443,7 @@
       (!F.pref.length || F.pref.includes(j.pref)) &&
       (!F.sal || (j.salary || 0) >= F.sal) &&
       (!kw || [j.id, j.title.vi, j.title.ja, j.title.id].join(" ").toLowerCase().includes(kw)));
-    list = list.slice().sort(F.sort === "salary" ? (a, b) => (b.salary || 0) - (a.salary || 0) : (a, b) => a.id.localeCompare(b.id));
+    list = list.slice().sort(SORTS[F.sort] || SORTS.latest);
     return list;
   }
   const count = (key, val) => DATA.jobs.filter((j) => j[key] === val).length;
@@ -472,6 +489,7 @@
       <div class="ls-head">
         <div>${t("count", { n: list.length })}</div>
         <select id="sort" aria-label="sort">
+          <option value="latest"${F.sort === "latest" ? " selected" : ""}>${esc(tPlain("sort_latest"))}</option>
           <option value="code"${F.sort === "code" ? " selected" : ""}>${esc(tPlain("sort_new"))}</option>
           <option value="salary"${F.sort === "salary" ? " selected" : ""}>${esc(tPlain("sort_salary"))}</option>
         </select>
@@ -587,6 +605,13 @@
   const TESTS = ["jft", "ssw", "jisshu2", "license"];
   const EDU = ["jh", "hs", "voc", "univ"];
   const START = ["now", "1m", "3m", "later", "talk"];
+  const MARITAL = ["single", "married"];
+  const SP_COUNTRY = ["jp", "vn", "other"];
+  const HOME = ["no", "yes", "undecided"];
+  const MAX_WORKS = 8;
+  const emptyWork = () => ({ from: "", to: "", job: "", company: "", place: "" });
+  const ym = (v) => String(v || "").replace("-", "/");
+  const workLine = (w) => `${ym(w.from)}〜${w.to ? ym(w.to) : tPlain("wk_now")}　${w.job}${w.company ? "　" + w.company : ""}${w.place ? "（" + w.place + "）" : ""}`;
   let form = null;          // 入力中の内容（メモリだけ。送信・離脱で消す）
   let done = null;          // 完了画面に出す応募番号
 
@@ -607,7 +632,8 @@
     if (!DATA.loaded) { waitJobs([jobsCrumb()]); return; }
     const j = findJob(id);
     if (!j) { notFound(); return; }
-    if (!form || form.job !== id) form = { job: id, fb: "", birth: "", gender: "", expiry: "", jp: "", tests: [], test_note: "", edu: "", major: "", work: "", start: "", salary_wish: "", wish_place: "", note: "", ok: false };
+    if (!form || form.job !== id) form = { job: id, birth: "", gender: "", marital: "", sp_country: "", sp_area: "", sp_company: "", expiry: "", jp: "", tests: [], test_note: "",
+      edu: "", major: "", works: [emptyWork()], start: "", home: "", home_from: "", home_to: "", home_reason: "", salary_wish: "", wish_place: "", note: "", ok: false };
     document.title = tPlain("ap_title") + " | KODAWARI";
     const privacy = (CFG.links && CFG.links.privacy) || "#";
     const tests = `<div class="chk">${TESTS.map((k) => `<label><input type="checkbox" name="tests" value="${k}"${form.tests.includes(k) ? " checked" : ""}> ${t("ts_" + k)}</label>`).join("")}</div>`;
@@ -620,9 +646,14 @@
       <form id="apf" novalidate autocomplete="off">
         <h2 class="fm-sec">${t("sec_basic")}</h2>
         <div class="fm">
-          ${fieldRow("fb", t("fld_fb"), true, input(form, "fb", "text", 'maxlength="200" spellcheck="false"'), t("fld_fb_hint"))}
           ${fieldRow("birth", t("fld_birth"), true, input(form, "birth", "date", `min="1950-01-01" max="${today()}"`))}
           ${fieldRow("gender", t("fld_gender"), true, select(form, "gender", GENDER.map((g) => [g, TXT[lang]["g_" + g]])))}
+          ${fieldRow("marital", t("fld_marital"), true, select(form, "marital", MARITAL.map((v) => [v, TXT[lang]["ms_" + v]])))}
+          <div class="sub-fm" id="spBox"${form.marital === "married" ? "" : " hidden"}>
+            ${fieldRow("sp_country", t("fld_sp_country"), true, select(form, "sp_country", SP_COUNTRY.map((v) => [v, TXT[lang]["spc_" + v]])))}
+            ${fieldRow("sp_area", t("fld_sp_area"), false, input(form, "sp_area", "text", 'maxlength="60"'), t("fld_sp_area_hint"))}
+            ${fieldRow("sp_company", t("fld_sp_company"), false, input(form, "sp_company", "text", 'maxlength="80"'), t("fld_sp_company_hint"))}
+          </div>
           ${fieldRow("expiry", t("fld_expiry"), false, input(form, "expiry", "date", 'min="2020-01-01" max="2040-12-31"'), t("fld_expiry_hint"))}
         </div>
         <h2 class="fm-sec">${t("sec_skill")}</h2>
@@ -635,11 +666,16 @@
         <div class="fm">
           ${fieldRow("edu", t("fld_edu"), true, select(form, "edu", EDU.map((v) => [v, TXT[lang]["ed_" + v]])))}
           ${fieldRow("major", t("fld_major"), false, input(form, "major", "text", 'maxlength="80"'))}
-          ${fieldRow("work", t("fld_work"), false, `<textarea id="f_work" name="work" maxlength="800" placeholder="${esc(tPlain("fld_work_ph"))}">${esc(form.work)}</textarea>`)}
+          ${fieldRow("works", t("fld_work"), false, worksBox(), t("fld_work_hint"))}
         </div>
         <h2 class="fm-sec">${t("sec_wish")}</h2>
         <div class="fm">
           ${fieldRow("start", t("fld_start"), true, select(form, "start", START.map((v) => [v, TXT[lang]["sw_" + v]])))}
+          ${fieldRow("home", t("fld_home"), true, select(form, "home", HOME.map((v) => [v, TXT[lang]["hm_" + v]])), t("fld_home_hint"))}
+          <div class="sub-fm" id="hmBox"${form.home === "yes" ? "" : " hidden"}>
+            ${fieldRow("home_from", t("fld_home_period"), true, `<div class="ym2">${input(form, "home_from", "month", 'min="2026-01" max="2030-12"')}<span>〜</span>${input(form, "home_to", "month", 'min="2026-01" max="2030-12"')}</div>`)}
+            ${fieldRow("home_reason", t("fld_home_reason"), false, input(form, "home_reason", "text", `maxlength="100" placeholder="${esc(tPlain("fld_home_reason_ph"))}"`))}
+          </div>
           ${fieldRow("salary_wish", t("fld_salary_wish"), false, input(form, "salary_wish", "text", 'maxlength="9" inputmode="numeric"'))}
           ${fieldRow("wish_place", t("fld_wish_place"), false, input(form, "wish_place", "text", 'maxlength="80"'), t("fld_wish_place_hint"))}
           ${fieldRow("note", t("fld_note"), false, `<textarea id="f_note" name="note" maxlength="600" placeholder="${esc(tPlain("fld_note_ph"))}">${esc(form.note)}</textarea>`)}
@@ -655,6 +691,24 @@
     </div>`;
     const f = $("#apf");
     bindForm(f, form);
+    f.addEventListener("change", (e) => {
+      if (e.target.name === "marital") $("#spBox").hidden = e.target.value !== "married";
+      if (e.target.name === "home") $("#hmBox").hidden = e.target.value !== "yes";
+    });
+    // 職歴の行（期間・職種・会社名・勤務地）
+    f.addEventListener("input", (e) => {
+      const w = e.target.dataset.w; if (!w) return;
+      const [i, k] = w.split(":"); form.works[Number(i)][k] = e.target.value;
+    });
+    f.addEventListener("click", (e) => {
+      const add = e.target.closest("[data-wadd]"), del = e.target.closest("[data-wdel]");
+      if (!add && !del) return;
+      e.preventDefault();
+      if (add && form.works.length < MAX_WORKS) form.works.push(emptyWork());
+      if (del) { form.works.splice(Number(del.dataset.wdel), 1); if (!form.works.length) form.works.push(emptyWork()); }
+      const y = window.scrollY; renderApply(j.id); window.scrollTo(0, y);
+      if (add) { const r = $$(".wk-row"); const last = r[r.length - 1]; if (last) $("input", last).focus({ preventScroll: true }); }
+    });
     f.addEventListener("submit", (e) => {
       e.preventDefault();
       if (f.website.value) return;          // ボット対策（人には見えない欄）
@@ -662,15 +716,41 @@
     });
   }
 
+  function worksBox() {
+    const rows = form.works.map((w, i) => `<div class="wk-row">
+        <div class="wk-term"><label><span>${t("wk_from")}</span><input type="month" data-w="${i}:from" value="${esc(w.from)}" min="1990-01" max="2030-12"></label>
+          <label><span>${t("wk_to")}</span><input type="month" data-w="${i}:to" value="${esc(w.to)}" min="1990-01" max="2030-12"></label></div>
+        <label><span>${t("wk_job")}</span><input type="text" data-w="${i}:job" value="${esc(w.job)}" maxlength="60" placeholder="${esc(tPlain("wk_job_ph"))}"></label>
+        <label><span>${t("wk_company")}</span><input type="text" data-w="${i}:company" value="${esc(w.company)}" maxlength="60" placeholder="${esc(tPlain("wk_company_ph"))}"></label>
+        <label><span>${t("wk_place")}</span><input type="text" data-w="${i}:place" value="${esc(w.place)}" maxlength="40" placeholder="${esc(tPlain("wk_place_ph"))}"></label>
+        <button type="button" class="wk-del" data-wdel="${i}" aria-label="${esc(tPlain("wk_del"))}"><i class="fas fa-times"></i></button>
+        <div class="fm-err" data-werr="${i}" role="alert"></div>
+      </div>`).join("");
+    return `<div class="wk">${rows}</div>${form.works.length < MAX_WORKS ? `<button type="button" class="lnk wk-add" data-wadd><i class="fas fa-plus"></i> ${t("wk_add")}</button>` : ""}`;
+  }
+
   function validate(f) {
     const a = form;
-    ["fb", "test_note", "major", "work", "wish_place", "note"].forEach((k) => { a[k] = String(a[k] || "").trim(); });
+    ["test_note", "major", "sp_area", "sp_company", "home_reason", "wish_place", "note"].forEach((k) => { a[k] = String(a[k] || "").trim(); });
+    a.works.forEach((w) => { Object.keys(w).forEach((k) => { w[k] = String(w[k] || "").trim(); }); });
     a.salary_wish = String(a.salary_wish || "").replace(/[^\d]/g, "");
     const set = checker(f);
-    set("fb", a.fb ? "" : t("err_req"));
     const by = Number(String(a.birth).slice(0, 4)), nowY = new Date().getFullYear();
     set("birth", !a.birth ? t("err_req") : (/^\d{4}-\d{2}-\d{2}$/.test(a.birth) && by >= 1950 && by <= nowY - 14) ? "" : t("err_birth"));
     set("gender", a.gender ? "" : t("err_req"));
+    set("marital", a.marital ? "" : t("err_req"));
+    set("sp_country", a.marital !== "married" || a.sp_country ? "" : t("err_req"));
+    // 職歴：空の行は無視。書いた行は「いつから」と「職種」が要る
+    let wbad = "";
+    a.works.forEach((w, i) => {
+      const used = w.from || w.to || w.job || w.company || w.place;
+      const msg = !used ? "" : !w.from || !w.job ? t("err_work_row") : (w.to && w.to < w.from) ? t("err_period") : "";
+      const box = $(`[data-werr="${i}"]`, f); if (box) box.innerHTML = msg;
+      if (msg && !wbad) wbad = msg;
+    });
+    set("works", wbad ? " " : "");
+    set("home", a.home ? "" : t("err_req"));
+    set("home_from", a.home !== "yes" ? "" : !a.home_from || !a.home_to ? t("err_req") : a.home_to < a.home_from ? t("err_period") : "");
     set("expiry", "");
     set("jp", a.jp ? "" : t("err_req"));
     set("edu", a.edu ? "" : t("err_req"));
@@ -679,13 +759,17 @@
     return set.done();
   }
 
+  const works = (a) => a.works.filter((w) => w.from && w.job);
   function renderConfirm(j) {
     const a = form, dash = "—";
     const rows = [
-      [t("fld_fb"), esc(a.fb)], [t("fld_birth"), esc(a.birth)], [t("fld_gender"), t("g_" + a.gender)], [t("fld_expiry"), esc(a.expiry) || dash],
+      [t("fld_birth"), esc(a.birth)], [t("fld_gender"), t("g_" + a.gender)],
+      [t("fld_marital"), t("ms_" + a.marital) + (a.marital === "married" ? "<br>" + [t("spc_" + a.sp_country), esc(a.sp_area), esc(a.sp_company)].filter(String).join(" / ") : "")],
+      [t("fld_expiry"), esc(a.expiry) || dash],
       [t("fld_jp"), jpLabel(a.jp)], [t("fld_tests"), a.tests.length ? a.tests.map((k) => t("ts_" + k)).join("<br>") : t("none_mark")],
       [t("fld_test_note"), esc(a.test_note) || dash], [t("fld_edu"), t("ed_" + a.edu)], [t("fld_major"), esc(a.major) || dash],
-      [t("fld_work"), esc(a.work) || dash], [t("fld_start"), t("sw_" + a.start)],
+      [t("fld_work"), works(a).length ? works(a).map((w) => esc(workLine(w))).join("<br>") : dash], [t("fld_start"), t("sw_" + a.start)],
+      [t("fld_home"), t("hm_" + a.home) + (a.home === "yes" ? `<br>${esc(ym(a.home_from))}〜${esc(ym(a.home_to))}${a.home_reason ? "　" + esc(a.home_reason) : ""}` : "")],
       [t("fld_salary_wish"), a.salary_wish ? yen(a.salary_wish) : dash], [t("fld_wish_place"), esc(a.wish_place) || dash], [t("fld_note"), esc(a.note) || dash],
     ].map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("");
     view.innerHTML = banner([jobsCrumb(), esc(j.id), t("ap_title")]) + `
@@ -720,8 +804,12 @@
       return;
     }
     const a = form;
-    const personal = { v: 2, member: session.id, fb: a.fb, birth: a.birth, gender: a.gender, expiry: a.expiry, jp: a.jp, tests: a.tests,
-      test_note: a.test_note, edu: a.edu, major: a.major, work: a.work, start: a.start, salary_wish: a.salary_wish ? Number(a.salary_wish) : "",
+    const married = a.marital === "married", home = a.home === "yes";
+    const personal = { v: 2, member: session.id, birth: a.birth, gender: a.gender,
+      marital: a.marital, sp_country: married ? a.sp_country : "", sp_area: married ? a.sp_area : "", sp_company: married ? a.sp_company : "",
+      expiry: a.expiry, jp: a.jp, tests: a.tests, test_note: a.test_note, edu: a.edu, major: a.major, works: works(a),
+      start: a.start, home: a.home, home_from: home ? a.home_from : "", home_to: home ? a.home_to : "", home_reason: home ? a.home_reason : "",
+      salary_wish: a.salary_wish ? Number(a.salary_wish) : "",
       wish_place: a.wish_place, note: a.note, job: j.id, lang, at: new Date().toISOString() };
     try {
       for (let i = 0; i < 3; i++) {
@@ -799,6 +887,7 @@
     if (session && /^\/(login|register|forgot)$/.test(h)) { location.replace("#/jobs"); return; }
     if (!(m && m[1] === "apply")) form = null;    // 応募画面から離れたら入力内容を消す
     if (h !== "/done") done = null;
+    if (welcome && welcome.hash && location.hash !== welcome.hash) welcome = null;
     const authPage = { "/register": "rg", "/login": "lg", "/forgot": "fg" }[h];
     if (!authPage || (auth && auth.kind !== authPage)) auth = null;   // 登録・ログイン画面から離れたら入力内容を消す
     $$(".hd-nav [data-nav]").forEach((a) => a.classList.toggle("is-on", a.dataset.nav === (h === "/" ? "home" : MEMBER_ONLY.test(h) ? "jobs" : "")));
